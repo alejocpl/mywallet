@@ -1,6 +1,6 @@
 {
   "name": "mywallet-client",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "description": "Frontend de MyWallet (React + TypeScript + Tailwind CSS + Recharts)",

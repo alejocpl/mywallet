@@ -49,17 +49,12 @@ nsis:
   deleteAppDataOnUninstall: false
 
 # Configuración de macOS: DMG (instalación arrastrar y soltar) + ZIP (auto-actualizaciones)
+# La arquitectura (--arm64 / --x64) se pasa por CLI para aislar la compilación nativa de better-sqlite3.
 mac:
   category: public.app-category.finance
   target:
-    - target: dmg
-      arch:
-        - arm64
-        - x64
-    - target: zip
-      arch:
-        - arm64
-        - x64
+    - dmg
+    - zip
   artifactName: "${productName}-${version}-${arch}.${ext}"
 
 dmg:

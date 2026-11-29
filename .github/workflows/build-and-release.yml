@@ -53,15 +53,15 @@ jobs:
             PUBLISH_MODE="never"
           fi
 
-          # 1. Compilar Intel (x64) con better-sqlite3 limpio para x64
-          rm -rf node_modules/better-sqlite3/build
-          npx electron-builder --mac --x64 --publish "$PUBLISH_MODE"
-
-          # 2. Compilar Apple Silicon (arm64) con better-sqlite3 limpio para arm64
+          # 1. Compilar Apple Silicon (arm64) primero sobre el runner nativo arm64
           rm -rf node_modules/better-sqlite3/build
           npx electron-builder --mac --arm64 --publish "$PUBLISH_MODE"
           file release/mac-arm64/MyWallet.app/Contents/Resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node
           file release/mac-arm64/MyWallet.app/Contents/Resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node | grep -q "arm64"
+
+          # 2. Compilar Intel (x64) de forma aislada
+          rm -rf node_modules/better-sqlite3/build
+          npx electron-builder --mac --x64 --publish "$PUBLISH_MODE"
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
