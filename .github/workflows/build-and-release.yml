@@ -43,15 +43,28 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and Publish for macOS
+      - name: Build and Publish for macOS (x64 & arm64 isolated native builds)
         if: matrix.os == 'macos-latest'
         run: |
           npm run build
           if [[ "${{ github.ref }}" == refs/tags/* ]]; then
-            npx electron-builder --mac --publish always
+            PUBLISH_MODE="always"
           else
-            npx electron-builder --mac --publish never
+            PUBLISH_MODE="never"
           fi
+
+          # 1. Compilar Intel (x64) con better-sqlite3 limpio para x64
+          rm -rf node_modules/better-sqlite3/build
+          npx electron-builder install-app-deps --platform=darwin --arch=x64
+          file node_modules/better-sqlite3/build/Release/better_sqlite3.node
+          npx electron-builder --mac --x64 --publish "$PUBLISH_MODE"
+
+          # 2. Compilar Apple Silicon (arm64) con better-sqlite3 limpio para arm64
+          rm -rf node_modules/better-sqlite3/build
+          npx electron-builder install-app-deps --platform=darwin --arch=arm64
+          file node_modules/better-sqlite3/build/Release/better_sqlite3.node
+          file node_modules/better-sqlite3/build/Release/better_sqlite3.node | grep -q "arm64"
+          npx electron-builder --mac --arm64 --publish "$PUBLISH_MODE"
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
