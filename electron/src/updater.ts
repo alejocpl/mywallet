@@ -101,9 +101,10 @@ export function setupAutoUpdater(getWindow: () => BrowserWindow | null): void {
       const rawMessage = err instanceof Error ? err.message : '';
       if (isMissingReleaseError(rawMessage)) {
         const upToDateStatus: DesktopUpdateStatus = {
-          state: 'not-available',
+          state: 'error',
           version: app.getVersion(),
-          message: 'Ya tienes la versión más reciente instalada.',
+          message:
+            'No se encontró un release público con latest.yml en GitHub (verifica que el repositorio sea público y el release esté publicado).',
         };
         broadcastStatus(getWindow, upToDateStatus);
         return upToDateStatus;

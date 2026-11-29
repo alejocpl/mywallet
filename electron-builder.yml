@@ -66,7 +66,8 @@ dmg:
   title: ${productName} ${version}
 
 # Canal de actualizaciones automáticas para electron-updater.
-# Reemplaza `owner` y `repo` con tu repositorio de GitHub o usa provider `generic` con tu servidor HTTPS.
+# generateUpdatesFilesForAllChannels asegura que latest.yml / latest-mac.yml se generen siempre.
+generateUpdatesFilesForAllChannels: true
 publish:
   - provider: github
     owner: alejocpl
