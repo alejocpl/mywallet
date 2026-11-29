@@ -76,6 +76,7 @@ interface WalletContextValue {
   openQuickTransaction: (defaultType?: TransactionType, editing?: Transaction | null) => void;
   closeQuickTransaction: () => void;
   onboardingCompleted: boolean | null;
+  petsPromptCompleted: boolean;
   toasts: ToastItem[];
   notify: (title: string, message: string, level?: ToastLevel) => void;
   notifyBudgetAlert: (alert: Budget | null) => void;
@@ -102,6 +103,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [debts, setDebts] = useState<DebtsOverview | null>(null);
   const [essentials, setEssentials] = useState<EssentialCategoryChecklist[]>([]);
   const [onboardingCompleted, setOnboardingCompleted] = useState<boolean | null>(null);
+  const [petsPromptCompleted, setPetsPromptCompleted] = useState<boolean>(true);
 
   const [quickTx, setQuickTx] = useState<QuickTxState>({
     open: false,
@@ -171,6 +173,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setDebts(debtRes);
       setEssentials(essRes);
       setOnboardingCompleted(onbRes.completed);
+      setPetsPromptCompleted(onbRes.petsPromptCompleted);
       setRefreshKey((k) => k + 1);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'No se pudo conectar con la API de MyWallet';
@@ -217,6 +220,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       openQuickTransaction,
       closeQuickTransaction,
       onboardingCompleted,
+      petsPromptCompleted,
       toasts,
       notify,
       notifyBudgetAlert,
@@ -241,6 +245,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       openQuickTransaction,
       closeQuickTransaction,
       onboardingCompleted,
+      petsPromptCompleted,
       toasts,
       notify,
       notifyBudgetAlert,

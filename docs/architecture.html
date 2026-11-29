@@ -379,7 +379,7 @@
         <div class="brand-icon">MW</div>
         <div>
           <h1>MyWallet · Mapa de Arquitectura</h1>
-          <p>v1.0.0 · Electron + React + Express + SQLite (Windows &amp; macOS)</p>
+          <p>v1.0.1 · Electron + React + Express + SQLite (Windows &amp; macOS)</p>
         </div>
       </div>
       <nav class="nav-links">
@@ -406,7 +406,7 @@
       <div class="kpi-grid">
         <div class="kpi"><div class="num">4</div><div class="label">Capas (Electron, React, Express, SQLite)</div></div>
         <div class="kpi"><div class="num">11</div><div class="label">Tablas SQLite en modo WAL</div></div>
-        <div class="kpi"><div class="num">41</div><div class="label">Endpoints API REST (/api/*)</div></div>
+        <div class="kpi"><div class="num">42</div><div class="label">Endpoints API REST (/api/*)</div></div>
         <div class="kpi"><div class="num">9</div><div class="label">Módulos de Dominio Backend</div></div>
         <div class="kpi"><div class="num">6</div><div class="label">Vistas React (Onboarding + 5 Tabs)</div></div>
         <div class="kpi"><div class="num">Win + Mac</div><div class="label">Instaladores .exe y .dmg + Auto-Update</div></div>
@@ -484,7 +484,7 @@
             <text x="792" y="80" font-size="13.5" font-weight="800" fill="#065f46">Backend Express Embebido</text>
             <text x="792" y="98" font-size="11" fill="#059669">server/dist/index.js (127.0.0.1)</text>
             <text x="792" y="124" font-size="11.5" fill="#064e3b">• Sirve SPA estática (client/dist)</text>
-            <text x="792" y="144" font-size="11.5" fill="#064e3b">• API REST /api/* (41 endpoints)</text>
+            <text x="792" y="144" font-size="11.5" fill="#064e3b">• API REST /api/* (42 endpoints)</text>
             <text x="792" y="164" font-size="11.5" fill="#064e3b">• Validación estricta con Zod</text>
             <text x="792" y="184" font-size="11.5" fill="#064e3b">• Reglas 50/30/20 + Alertas 80%</text>
             <text x="792" y="204" font-size="11.5" fill="#064e3b">• Reportes PDF (PDFKit)</text>
@@ -627,7 +627,7 @@
           <h3>4. Catálogo Interactivo de Endpoints API REST</h3>
           <p>Todos servidos bajo <code>/api</code> en <code>http://127.0.0.1:&lt;puerto&gt;</code> con validación Zod.</p>
         </div>
-        <span class="pill pill-green" id="apiCountBadge">41 endpoints</span>
+        <span class="pill pill-green" id="apiCountBadge">42 endpoints</span>
       </div>
 
       <div class="card">
@@ -708,8 +708,9 @@
       { m: 'GET', p: '/api/health', mod: 'system', d: 'Verifica estado del backend, modo, versión y timestamp.' },
       { m: 'POST', p: '/api/seed', mod: 'system', d: 'Limpia y carga 6 meses de datos de demostración en COP.' },
 
-      { m: 'GET', p: '/api/onboarding/status', mod: 'onboarding', d: 'Devuelve { completed, hasData } para decidir si mostrar el asistente.' },
-      { m: 'POST', p: '/api/onboarding', mod: 'onboarding', d: 'Guarda ingresos, gastos, planes esenciales, subcategorías, deudas y metas; bloquea el asistente.' },
+      { m: 'GET', p: '/api/onboarding/status', mod: 'onboarding', d: 'Devuelve { completed, hasData, petsPromptCompleted } para decidir onboarding inicial y modal de Mascotas v1.0.1.' },
+      { m: 'POST', p: '/api/onboarding', mod: 'onboarding', d: 'Guarda ingresos, gastos (incluyendo Mascotas), planes esenciales, subcategorías, deudas y metas; bloquea el asistente.' },
+      { m: 'POST', p: '/api/onboarding/pets', mod: 'onboarding', d: 'Novedad v1.0.1: configura presupuesto y subcategorías de Mascotas para usuarios existentes y marca pets_onboarding_completed=1.' },
       { m: 'POST', p: '/api/onboarding/skip', mod: 'onboarding', d: 'Marca el onboarding como completado sin cargar datos iniciales.' },
       { m: 'POST', p: '/api/onboarding/reset', mod: 'onboarding', d: 'Reinicia datos de usuario y estado de onboarding.' },
 

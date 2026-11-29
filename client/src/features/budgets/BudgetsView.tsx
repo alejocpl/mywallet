@@ -613,17 +613,22 @@ export function BudgetsView() {
               placeholder={
                 selectedSubCategoryName === 'Inversiones'
                   ? 'Ej. Finca raíz, Bolsa, Acciones, CDT...'
-                  : 'Ej. Spotify, Motilada, Netflix...'
+                  : selectedSubCategoryName === 'Mascotas'
+                    ? 'Ej. Comida, Juguetes, Vacunas, Veterinario...'
+                    : 'Ej. Spotify, Motilada, Netflix...'
               }
               className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
             />
             {!editingSub &&
               (selectedSubCategoryName === 'Inversiones' ||
-                selectedSubCategoryName === 'Suscripciones') && (
+                selectedSubCategoryName === 'Suscripciones' ||
+                selectedSubCategoryName === 'Mascotas') && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {(selectedSubCategoryName === 'Inversiones'
                     ? ['Finca raíz', 'Bolsa', 'Acciones', 'CDT / Fondos']
-                    : ['Spotify', 'Netflix', 'Gimnasio']
+                    : selectedSubCategoryName === 'Mascotas'
+                      ? ['Comida', 'Juguetes', 'Salud / Veterinario', 'Vacunas', 'Baño / Aseo']
+                      : ['Spotify', 'Netflix', 'Gimnasio']
                   ).map((tpl) => (
                     <button
                       key={tpl}

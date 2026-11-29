@@ -83,6 +83,7 @@ export const onboardingSchema = z.object({
     subscriptions: nonNegativeMoney.default(0),
     shopping: nonNegativeMoney.default(0),
     investments: nonNegativeMoney.default(0),
+    pets: nonNegativeMoney.default(0),
   }),
   subcategories: z.record(z.string(), z.array(onboardingSubcategorySchema)).default({}),
   essentialPlans: z.record(z.string(), onboardingEssentialItemSchema).default({}),
@@ -92,4 +93,13 @@ export const onboardingSchema = z.object({
   goals: z.array(onboardingGoalSchema).default([]),
 });
 
+export const petsSetupSchema = z.object({
+  hasPets: z.boolean(),
+  month: monthSchema.optional(),
+  budgetAmount: nonNegativeMoney.default(0),
+  subcategories: z.array(onboardingSubcategorySchema).default([]),
+  recordExpense: z.boolean().default(false),
+});
+
 export type OnboardingInput = z.infer<typeof onboardingSchema>;
+export type PetsSetupInput = z.infer<typeof petsSetupSchema>;

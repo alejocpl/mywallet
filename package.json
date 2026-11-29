@@ -1,7 +1,7 @@
 {
   "name": "mywallet",
   "productName": "MyWallet",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Alejandro Castro",
   "private": true,
   "description": "MyWallet - Administración de finanzas personales (escritorio Electron + React + Express + SQLite)",

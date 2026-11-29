@@ -1,11 +1,11 @@
 {
-  "schemaVersion": "1.0.0",
-  "generatedAt": "2026-11-21",
+  "schemaVersion": "1.0.1",
+  "generatedAt": "2026-11-29",
   "purpose": "Machine-readable architectural blueprint of MyWallet designed to onboard AI coding agents implementing new features without redundant full-repo scans.",
   "project": {
     "name": "MyWallet",
     "packageName": "mywallet",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "author": "Alejandro Castro",
     "repository": "https://github.com/alejocpl/mywallet",
     "appId": "com.mywallet.desktop",
@@ -35,7 +35,7 @@
       "SQLite persistence: In production Electron, DB_PATH MUST be set by electron/src/main.ts to `<app.getPath('userData')>/data/mywallet.db` BEFORE requiring `server/dist/index.js`. Never store user DB inside the installation directory.",
       "Native module bundling: `scripts/build-desktop.cjs` bundles server into a single CJS file (`server/dist/index.js`) with `external: ['better-sqlite3']` and copies `pdfkit/js/data/*.afm` to `server/dist/data`. Any new native C++ dependency must be added to `external` in `scripts/build-desktop.cjs` and `asarUnpack` in `electron-builder.yml`.",
       "Express static dotfiles: `server/src/app.ts` serves `client/dist` with `{ dotfiles: 'allow' }` because paths may contain dot-prefixed folders (e.g., `.gemini`). Do not remove this option.",
-      "Onboarding lock: Once `app_settings` key `onboarding_completed` is `'1'`, the onboarding wizard permanently hides from normal UI to prevent corrupting live numbers.",
+      "Onboarding lock & post-update feature prompts: Once `app_settings` key `onboarding_completed` is `'1'`, the main onboarding wizard hides permanently. New version-specific prompts (e.g. v1.0.1 Mascotas) use their own flag in `app_settings` (`pets_onboarding_completed = '1'`) so existing users updating in-place get a one-time setup modal without resetting their DB.",
       "Essential payments irreversibility: `POST /api/essentials/payments/:id/check` marks an installment `checked = 1` and automatically creates an expense transaction. Once checked, it cannot be unchecked.",
       "Subcategory budget sync: Creating/updating/deleting a subcategory in `modules/categories` automatically recalculates and syncs the parent category's monthly budget (`unit_amount * frequency_month`).",
       "Currency & number inputs: All amounts are in Colombian Pesos (COP). Use `FormattedNumberInput` for numeric inputs so thousands separators render automatically while emitting clean numeric strings.",
@@ -112,7 +112,7 @@
     "tables": [
       {
         "name": "categories",
-        "purpose": "Income and expense categories (18 defaults seeded automatically, including Investments and Debt).",
+        "purpose": "Income and expense categories (19 defaults seeded automatically via INSERT OR IGNORE, including Mascotas, Investments, and Debt).",
         "columns": [
           { "name": "id", "type": "INTEGER", "constraints": "PRIMARY KEY AUTOINCREMENT" },
           { "name": "name", "type": "TEXT", "constraints": "NOT NULL" },
@@ -319,8 +319,9 @@
         "path": "server/src/modules/onboarding/",
         "files": ["onboarding.routes.ts", "onboarding.controller.ts", "onboarding.schema.ts", "onboarding.service.ts"],
         "endpoints": [
-          { "method": "GET", "path": "/api/onboarding/status", "summary": "Returns { completed, hasData }." },
-          { "method": "POST", "path": "/api/onboarding", "summary": "Completes initial financial setup (incomes, expenses, subcategories, essentialPlans, debts, goals) and locks onboarding." },
+          { "method": "GET", "path": "/api/onboarding/status", "summary": "Returns { completed, hasData, petsPromptCompleted }." },
+          { "method": "POST", "path": "/api/onboarding", "summary": "Completes initial financial setup (incomes, expenses including pets, subcategories, essentialPlans, debts, goals) and locks onboarding + pets prompt." },
+          { "method": "POST", "path": "/api/onboarding/pets", "summary": "One-time v1.0.1 setup for existing users: configures Mascotas monthly budget, subcategories, optional expense, and sets pets_onboarding_completed=1." },
           { "method": "POST", "path": "/api/onboarding/skip", "summary": "Marks onboarding completed without initial records." },
           { "method": "POST", "path": "/api/onboarding/reset", "summary": "Clears user data and resets onboarding flag." }
         ]
@@ -428,6 +429,7 @@
         "view (dashboard | transactions | budgets | goals | reports)",
         "month (YYYY-MM)",
         "onboardingCompleted (boolean | null)",
+        "petsPromptCompleted (boolean)",
         "summary, trend, comparison, categories, transactions, budgets, goals, debts, essentials",
         "transactionModal (open, presetType, editingTransaction)",
         "toasts (success, warning, error, info)"
@@ -439,7 +441,8 @@
       "namespaces": ["categoriesApi", "transactionsApi", "budgetsApi", "goalsApi", "debtsApi", "summaryApi", "reportsApi", "demoApi", "essentialsApi", "onboardingApi"]
     },
     "views": [
-      { "id": "onboarding", "component": "client/src/features/onboarding/OnboardingWizard.tsx", "purpose": "One-time setup survey gating the app until completed." },
+      { "id": "onboarding", "component": "client/src/features/onboarding/OnboardingWizard.tsx", "purpose": "One-time setup survey gating the app until completed (includes Mascotas with subcategories)." },
+      { "id": "pets-update-modal", "component": "client/src/features/onboarding/PetsUpdateModal.tsx", "purpose": "One-time v1.0.1 feature modal shown to existing users upgrading from v1.0.0 to configure Mascotas budget & subcategories." },
       { "id": "dashboard", "component": "client/src/features/dashboard/DashboardView.tsx", "purpose": "Available balance hero, daily allowance, KPI cards, 50/30/20 rule, insights, essential checklist, trend & category charts." },
       { "id": "transactions", "component": "client/src/features/transactions/TransactionsView.tsx", "purpose": "Filterable monthly ledger with TransactionModal & CategoryModal." },
       { "id": "budgets", "component": "client/src/features/budgets/BudgetsView.tsx", "purpose": "Monthly category budgets, subcategory builder with monthly frequency sum, copy previous month, essential checklist." },

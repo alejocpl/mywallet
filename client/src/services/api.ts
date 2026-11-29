@@ -270,6 +270,7 @@ export interface OnboardingPayload {
     subscriptions: number;
     shopping: number;
     investments: number;
+    pets: number;
   };
   subcategories?: Record<string, OnboardingSubcategoryItem[]>;
   essentialPlans?: Record<string, OnboardingEssentialItem>;
@@ -279,10 +280,26 @@ export interface OnboardingPayload {
   goals: OnboardingGoalItem[];
 }
 
+export interface PetsSetupPayload {
+  hasPets: boolean;
+  month?: string;
+  budgetAmount?: number;
+  subcategories?: OnboardingSubcategoryItem[];
+  recordExpense?: boolean;
+}
+
 export const onboardingApi = {
-  status: () => request<{ completed: boolean; hasData: boolean }>('/onboarding/status'),
+  status: () =>
+    request<{ completed: boolean; hasData: boolean; petsPromptCompleted: boolean }>(
+      '/onboarding/status',
+    ),
   submit: (body: OnboardingPayload) =>
     request<{ status: string; month: string }>('/onboarding', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  submitPets: (body: PetsSetupPayload) =>
+    request<{ status: string; month: string; totalBudget: number }>('/onboarding/pets', {
       method: 'POST',
       body: JSON.stringify(body),
     }),

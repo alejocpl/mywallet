@@ -21,6 +21,7 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
   { name: 'Servicios', type: 'expense', icon: 'zap', color: '#0EA5E9', expenseGroup: 'needs' },
   { name: 'Salud', type: 'expense', icon: 'heart-pulse', color: '#EF4444', expenseGroup: 'needs' },
   { name: 'Educación', type: 'expense', icon: 'graduation-cap', color: '#8B5CF6', expenseGroup: 'needs' },
+  { name: 'Mascotas', type: 'expense', icon: 'paw-print', color: '#D97706', expenseGroup: 'needs' },
   { name: 'Deudas', type: 'expense', icon: 'credit-card', color: '#DC2626', expenseGroup: 'needs' },
   // ---------- Gastos: deseos ----------
   { name: 'Ocio', type: 'expense', icon: 'gamepad', color: '#EC4899', expenseGroup: 'wants' },

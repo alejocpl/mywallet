@@ -7,11 +7,12 @@ import { db } from '../../db/connection';
 import { currentMonth, shiftMonth, today } from '../../utils/date';
 import { HttpError } from '../../utils/httpError';
 import { formatMoney, round2 } from '../../utils/money';
-import type { OnboardingInput } from './onboarding.schema';
+import type { OnboardingInput, PetsSetupInput } from './onboarding.schema';
 
 export interface OnboardingStatus {
   completed: boolean;
   hasData: boolean;
+  petsPromptCompleted: boolean;
 }
 
 interface ExpenseFieldMapping {
@@ -35,6 +36,7 @@ const EXPENSE_MAPPINGS: ExpenseFieldMapping[] = [
   { key: 'subscriptions', categoryName: 'Suscripciones', description: 'Suscripciones mensuales', fixed: true, isEssential: false, isVariable: false },
   { key: 'shopping', categoryName: 'Compras', description: 'Compras personales', fixed: false, isEssential: false, isVariable: false },
   { key: 'investments', categoryName: 'Inversiones', description: 'Inversiones mensuales', fixed: false, isEssential: false, isVariable: false },
+  { key: 'pets', categoryName: 'Mascotas', description: 'Cuidado y gastos de mascotas', fixed: false, isEssential: false, isVariable: false },
 ];
 
 function setSetting(key: string, value: string): void {
@@ -65,6 +67,10 @@ export const onboardingService = {
       .prepare("SELECT value FROM app_settings WHERE key = 'onboarding_completed'")
       .get() as { value: string } | undefined;
 
+    const petsSetting = db
+      .prepare("SELECT value FROM app_settings WHERE key = 'pets_onboarding_completed'")
+      .get() as { value: string } | undefined;
+
     const counts = db
       .prepare(
         `SELECT
@@ -77,7 +83,8 @@ export const onboardingService = {
 
     const hasData = counts.total > 0;
     const completed = setting?.value === '1';
-    return { completed, hasData };
+    const petsPromptCompleted = petsSetting?.value === '1';
+    return { completed, hasData, petsPromptCompleted };
   },
 
   completeOnboarding(input: OnboardingInput): { status: 'ok'; month: string } {
@@ -347,14 +354,89 @@ export const onboardingService = {
       }
 
       setSetting('onboarding_completed', '1');
+      setSetting('pets_onboarding_completed', '1');
     });
 
     run();
     return { status: 'ok', month };
   },
 
+  completePetsSetup(input: PetsSetupInput): { status: 'ok'; month: string; totalBudget: number } {
+    const month = input.month ?? currentMonth();
+    const nowDate = today();
+    const txDate = nowDate.startsWith(month) ? nowDate : `${month}-01`;
+
+    let totalBudget = 0;
+
+    const run = db.transaction(() => {
+      if (input.hasPets) {
+        let petsCategory = db
+          .prepare("SELECT id FROM categories WHERE name = 'Mascotas' AND type = 'expense'")
+          .get() as { id: number } | undefined;
+
+        if (!petsCategory) {
+          const inserted = db
+            .prepare(
+              `INSERT INTO categories (name, type, icon, color, expense_group, is_default)
+               VALUES ('Mascotas', 'expense', 'paw-print', '#D97706', 'needs', 1)`,
+            )
+            .run();
+          petsCategory = { id: Number(inserted.lastInsertRowid) };
+        }
+
+        const categoryId = petsCategory.id;
+        const upsertBudget = db.prepare(
+          `INSERT INTO budgets (category_id, month, amount) VALUES (?, ?, ?)
+           ON CONFLICT (category_id, month) DO UPDATE SET amount = excluded.amount`,
+        );
+        const upsertSubcategory = db.prepare(
+          `INSERT INTO subcategories (category_id, name, unit_amount, frequency_month)
+           VALUES (?, ?, ?, ?)
+           ON CONFLICT (category_id, name) DO UPDATE
+           SET unit_amount = excluded.unit_amount, frequency_month = excluded.frequency_month`,
+        );
+        const insertTx = db.prepare(
+          `INSERT INTO transactions (type, amount, category_id, description, date) VALUES (?, ?, ?, ?, ?)`,
+        );
+
+        if (input.subcategories.length > 0) {
+          let subSum = 0;
+          for (const sub of input.subcategories) {
+            const unit = round2(sub.unitAmount);
+            const subTotal = round2(unit * sub.frequencyMonth);
+            subSum += subTotal;
+            upsertSubcategory.run(categoryId, sub.name, unit, sub.frequencyMonth);
+            if (input.recordExpense && subTotal > 0) {
+              const desc =
+                sub.frequencyMonth > 1
+                  ? `${sub.name} (${sub.frequencyMonth} veces/mes × ${formatMoney(unit)})`
+                  : sub.name;
+              insertTx.run('expense', subTotal, categoryId, desc, txDate);
+            }
+          }
+          totalBudget = round2(subSum);
+          if (totalBudget > 0) {
+            upsertBudget.run(categoryId, month, totalBudget);
+          }
+        } else if (input.budgetAmount > 0) {
+          totalBudget = round2(input.budgetAmount);
+          upsertBudget.run(categoryId, month, totalBudget);
+          if (input.recordExpense) {
+            insertTx.run('expense', totalBudget, categoryId, 'Cuidado y gastos de mascotas', txDate);
+          }
+        }
+      }
+
+      setSetting('pets_onboarding_completed', '1');
+    });
+
+    run();
+    return { status: 'ok', month, totalBudget };
+  },
+
   skipOnboarding(): { status: 'ok' } {
     setSetting('onboarding_completed', '1');
+    setSetting('pets_onboarding_completed', '1');
     return { status: 'ok' };
   },
 
@@ -362,6 +444,7 @@ export const onboardingService = {
     const run = db.transaction(() => {
       clearFinancialTables();
       setSetting('onboarding_completed', '0');
+      setSetting('pets_onboarding_completed', '0');
     });
     run();
     return { status: 'ok' };

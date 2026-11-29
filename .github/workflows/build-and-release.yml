@@ -9,6 +9,8 @@ on:
 jobs:
   release:
     name: Build and Release Multiplatform
+    permissions:
+      contents: write
     strategy:
       matrix:
         os: [windows-latest, macos-latest]
@@ -45,6 +47,7 @@ jobs:
         with:
           files: |
             release/*.exe
+            release/*.blockmap
             release/*.dmg
             release/*.zip
             release/latest*.yml

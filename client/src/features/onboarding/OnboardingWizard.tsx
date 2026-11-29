@@ -17,6 +17,7 @@ import {
   Home,
   Laptop,
   Layers,
+  PawPrint,
   PiggyBank,
   Plus,
   Sparkles,
@@ -52,7 +53,8 @@ type ExpenseFieldKey =
   | 'dining'
   | 'subscriptions'
   | 'shopping'
-  | 'investments';
+  | 'investments'
+  | 'pets';
 
 interface DraftEssentialPlan {
   unitAmount: string;
@@ -248,6 +250,7 @@ export function OnboardingWizard() {
   const [otherIncomeDesc, setOtherIncomeDesc] = useState('');
 
   // Paso 2 y 3: Montos directos y subcategorías por categoría
+  const [hasPets, setHasPets] = useState<boolean>(false);
   const [expenses, setExpenses] = useState<Record<ExpenseFieldKey, string>>({
     housing: '',
     food: '',
@@ -260,6 +263,7 @@ export function OnboardingWizard() {
     subscriptions: '',
     shopping: '',
     investments: '',
+    pets: '',
   });
   const [subcategories, setSubcategories] = useState<Record<ExpenseFieldKey, DraftSubcategory[]>>({
     housing: [],
@@ -273,6 +277,7 @@ export function OnboardingWizard() {
     subscriptions: [],
     shopping: [],
     investments: [],
+    pets: [],
   });
   const [essentialPlans, setEssentialPlans] = useState<Record<EssentialKey, DraftEssentialPlan>>({
     housing: createEmptyEssential(),
@@ -396,10 +401,11 @@ export function OnboardingWizard() {
 
     const wants = LIFESTYLE_KEYS.reduce((sum, key) => sum + lifestyleTotal(key), 0);
     const investmentsTotal = lifestyleTotal('investments');
+    const petsTotal = hasPets ? lifestyleTotal('pets') : 0;
     const lifestyleFixed = lifestyleTotal('subscriptions');
     const lifestyleRecorded =
       recordingMode === 'all'
-        ? wants + investmentsTotal
+        ? wants + investmentsTotal + petsTotal
         : recordingMode === 'fixed_only'
           ? lifestyleFixed
           : 0;
@@ -421,8 +427,8 @@ export function OnboardingWizard() {
       ? goalsList.reduce((sum, g) => sum + num(g.monthlyContribution), 0)
       : 0;
 
-    const totalSubcategories = Object.values(subcategories).reduce(
-      (sum, list) => sum + list.length,
+    const totalSubcategories = Object.entries(subcategories).reduce(
+      (sum, [key, list]) => sum + (key === 'pets' && !hasPets ? 0 : list.length),
       0,
     );
 
@@ -430,9 +436,9 @@ export function OnboardingWizard() {
 
     return {
       totalIncome,
-      needs,
+      needs: needs + petsTotal,
       wants,
-      totalBudgeted: needs + wants + investmentsTotal + monthlyDebtPayments,
+      totalBudgeted: needs + wants + investmentsTotal + petsTotal + monthlyDebtPayments,
       recordedExpenses,
       monthlyDebtPayments,
       totalDebtBalance,
@@ -446,6 +452,7 @@ export function OnboardingWizard() {
     freelance,
     hasOtherIncome,
     otherIncome,
+    hasPets,
     expenses,
     subcategories,
     essentialPlans,
@@ -473,7 +480,9 @@ export function OnboardingWizard() {
   function validateStep(currentStep: number): boolean {
     setError(null);
     if (currentStep === 2) return validateExpenseKeys(ESSENTIAL_KEYS);
-    if (currentStep === 3) return validateExpenseKeys(STEP3_KEYS);
+    if (currentStep === 3) {
+      return validateExpenseKeys(hasPets ? [...STEP3_KEYS, 'pets'] : STEP3_KEYS);
+    }
 
     if (currentStep === 4 && hasDebts) {
       if (debtsList.length === 0) {
@@ -558,7 +567,10 @@ export function OnboardingWizard() {
         : [];
 
       const formattedSubcategories: Record<string, OnboardingSubcategoryItem[]> = {};
-      for (const key of [...ESSENTIAL_KEYS, ...STEP3_KEYS]) {
+      const activeSubKeys: ExpenseFieldKey[] = hasPets
+        ? [...ESSENTIAL_KEYS, ...STEP3_KEYS, 'pets']
+        : [...ESSENTIAL_KEYS, ...STEP3_KEYS];
+      for (const key of activeSubKeys) {
         if (subcategories[key].length > 0) {
           formattedSubcategories[key] = subcategories[key].map((s) => ({
             name: s.name.trim(),
@@ -606,6 +618,7 @@ export function OnboardingWizard() {
           subscriptions: effectiveExpense('subscriptions'),
           shopping: effectiveExpense('shopping'),
           investments: effectiveExpense('investments'),
+          pets: hasPets ? effectiveExpense('pets') : 0,
         },
         subcategories: formattedSubcategories,
         essentialPlans: formattedEssentialPlans,
@@ -829,14 +842,53 @@ export function OnboardingWizard() {
             <div className="space-y-5">
               <div>
                 <span className="text-xs font-semibold uppercase tracking-wider text-brand-600">
-                  Paso 3 de 6 · Estilo de vida, suscripciones e inversiones
+                  Paso 3 de 6 · Estilo de vida, mascotas, suscripciones e inversiones
                 </span>
                 <h2 className="mt-1 text-xl font-bold text-slate-900">
-                  Gastos personales, suscripciones e inversiones
+                  Mascotas, gastos personales, suscripciones e inversiones
                 </h2>
                 <p className="mt-1 text-xs text-slate-500">
-                  Desglosa por subcategorías (ej. <strong>Spotify: $ 5,100 × 1/mes</strong>, <strong>Finca raíz / Bolsa / Acciones</strong>, <strong>Motilada: $ 22,000 × 4/mes</strong>) y cada categoría sumará el total mensual automáticamente.
+                  Desglosa por subcategorías (ej. <strong>Comida / Vacunas</strong>, <strong>Spotify: $ 5,100 × 1/mes</strong>, <strong>Finca raíz / Bolsa / Acciones</strong>, <strong>Motilada: $ 22,000 × 4/mes</strong>) y cada categoría sumará el total mensual automáticamente.
                 </p>
+              </div>
+
+              {/* Pregunta dedicada: ¿Tienes mascotas? */}
+              <div className="rounded-2xl border border-amber-200/80 bg-amber-50/40 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                      <PawPrint size={19} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-slate-900">
+                        ¿Tienes mascotas?
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        Presupuesta su comida, juguetes, salud, vacunas o veterinario con subcategorías
+                      </p>
+                    </div>
+                  </div>
+                  <YesNoToggle value={hasPets} onChange={setHasPets} />
+                </div>
+
+                {hasPets && (
+                  <div className="mt-4 border-t border-amber-200/60 pt-4">
+                    <ExpenseCategoryCard
+                      icon={<PawPrint size={17} className="text-amber-600" />}
+                      question="¿Cuánto tienes presupuestado al mes para tus mascotas?"
+                      hint="Ingresa un monto global o desglósalo por subcategorías (comida, juguetes, salud, vacunas...)"
+                      value={expenses.pets}
+                      onChange={(v) => setExpenseField('pets', v)}
+                      placeholder="Ej. 250,000"
+                      subcategories={subcategories.pets}
+                      onAddSub={(name) => addSubcategory('pets', name)}
+                      onUpdateSub={(id, patch) => updateSubcategory('pets', id, patch)}
+                      onRemoveSub={(id) => removeSubcategory('pets', id)}
+                      subPlaceholder="Ej. Comida / Juguetes / Vacunas"
+                      quickTemplates={['Comida', 'Juguetes', 'Salud / Veterinario', 'Vacunas', 'Baño / Aseo']}
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

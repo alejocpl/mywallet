@@ -15,6 +15,7 @@ import { BudgetsView } from './features/budgets/BudgetsView';
 import { DashboardView } from './features/dashboard/DashboardView';
 import { GoalsAndDebtsView } from './features/goals/GoalsAndDebtsView';
 import { OnboardingWizard } from './features/onboarding/OnboardingWizard';
+import { PetsUpdateModal } from './features/onboarding/PetsUpdateModal';
 import { ReportsView } from './features/reports/ReportsView';
 import { TransactionModal } from './features/transactions/TransactionModal';
 import { TransactionsView } from './features/transactions/TransactionsView';
@@ -44,7 +45,7 @@ function ConnectionErrorBanner({ error, onRetry }: { error: string; onRetry: () 
 }
 
 function AppShell() {
-  const { view, error, loading, onboardingCompleted, refreshAll } = useWallet();
+  const { view, error, loading, onboardingCompleted, petsPromptCompleted, refreshAll } = useWallet();
 
   if (onboardingCompleted === null) {
     if (error) {
@@ -94,6 +95,7 @@ function AppShell() {
 
       <FloatingDock />
       <TransactionModal />
+      {!petsPromptCompleted && <PetsUpdateModal />}
       <ToastContainer />
     </div>
   );

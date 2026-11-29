@@ -1,5 +1,5 @@
 import { asyncHandler } from '../../utils/asyncHandler';
-import { onboardingSchema } from './onboarding.schema';
+import { onboardingSchema, petsSetupSchema } from './onboarding.schema';
 import { onboardingService } from './onboarding.service';
 
 export const onboardingController = {
@@ -10,6 +10,11 @@ export const onboardingController = {
   submit: asyncHandler((req, res) => {
     const data = onboardingSchema.parse(req.body);
     res.status(201).json(onboardingService.completeOnboarding(data));
+  }),
+
+  submitPets: asyncHandler((req, res) => {
+    const data = petsSetupSchema.parse(req.body);
+    res.status(201).json(onboardingService.completePetsSetup(data));
   }),
 
   skip: asyncHandler((_req, res) => {
